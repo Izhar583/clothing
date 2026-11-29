@@ -1,69 +1,226 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import React, { useState, useMemo } from 'react';
+import { PRODUCTS } from '@/data/products';
+import { Product } from '@/types';
+import { HeroClean } from '@/components/HeroClean';
+import { CategoryGrid } from '@/components/CategoryGrid';
+import { NewArrivalsSection } from '@/components/NewArrivalsSection';
+import { Newsletter } from '@/components/Newsletter';
+import { CleanFooter } from '@/components/CleanFooter';
+import { ProductModal } from '@/components/ProductModal';
+import { CartDrawer } from '@/components/CartDrawer';
+import { CheckoutModal } from '@/components/CheckoutModal';
+import { FabricGuideModal } from '@/components/FabricGuideModal';
+import { WhatsAppFloat } from '@/components/WhatsAppFloat';
+import { Search, X, SlidersHorizontal } from 'lucide-react';
+
+export default function HomePage() {
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  // Filtered products list
+  const filteredProducts = useMemo(() => {
+    return PRODUCTS.filter((product) => {
+      // Category match
+      if (selectedCategory !== 'all' && product.category !== selectedCategory) {
+        return false;
+      }
+      // Search match
+      if (searchQuery.trim()) {
+        const query = searchQuery.toLowerCase().trim();
+        const matchesName = product.name.toLowerCase().includes(query);
+        const matchesUrdu = product.urduName?.includes(query);
+        const matchesFabric = product.fabric.toLowerCase().includes(query);
+        const matchesDesc = product.description.toLowerCase().includes(query);
+        const matchesPieces = product.pieces.toLowerCase().includes(query);
+
+        if (!matchesName && !matchesUrdu && !matchesFabric && !matchesDesc && !matchesPieces) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }, [selectedCategory, searchQuery]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-screen flex flex-col bg-[#faf7f2] text-stone-900 selection:bg-amber-200">
+      
+      {/* Hero Section with Integrated Header & Trust Strip */}
+      <HeroClean
+        onSelectCategory={setSelectedCategory}
+        selectedCategory={selectedCategory}
+        onOpenSearch={() => setIsSearchOpen(true)}
+      />
+
+      {/* Category Row (4 Cards) */}
+      <CategoryGrid 
+        onSelectCategory={setSelectedCategory}
+        selectedCategory={selectedCategory}
+      />
+
+      {/* Category Filter Pills (clean and minimal) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+        <div className="flex items-center justify-between border-b border-stone-200/60 pb-3">
+          <div className="flex items-center gap-2 overflow-x-auto text-xs no-scrollbar py-1">
+            <button
+              onClick={() => setSelectedCategory('all')}
+              className={`px-4 py-1.5 rounded-full transition-all whitespace-nowrap ${
+                selectedCategory === 'all'
+                  ? 'bg-stone-900 text-white font-medium shadow-xs'
+                  : 'bg-white/80 hover:bg-white text-stone-600 border border-stone-200'
+              }`}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              All Collection ({PRODUCTS.length})
+            </button>
+            <button
+              onClick={() => setSelectedCategory('women-festive')}
+              className={`px-4 py-1.5 rounded-full transition-all whitespace-nowrap ${
+                selectedCategory === 'women-festive'
+                  ? 'bg-stone-900 text-white font-medium shadow-xs'
+                  : 'bg-white/80 hover:bg-white text-stone-600 border border-stone-200'
+              }`}
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              Festive Chiffon
+            </button>
+            <button
+              onClick={() => setSelectedCategory('women-lawn')}
+              className={`px-4 py-1.5 rounded-full transition-all whitespace-nowrap ${
+                selectedCategory === 'women-lawn'
+                  ? 'bg-stone-900 text-white font-medium shadow-xs'
+                  : 'bg-white/80 hover:bg-white text-stone-600 border border-stone-200'
+              }`}
+            >
+              Summer Lawn 3-Pc
+            </button>
+            <button
+              onClick={() => setSelectedCategory('women-daily')}
+              className={`px-4 py-1.5 rounded-full transition-all whitespace-nowrap ${
+                selectedCategory === 'women-daily'
+                  ? 'bg-stone-900 text-white font-medium shadow-xs'
+                  : 'bg-white/80 hover:bg-white text-stone-600 border border-stone-200'
+              }`}
+            >
+              Co-ords &amp; 2-Piece
+            </button>
+            <button
+              onClick={() => setSelectedCategory('men-unstitched')}
+              className={`px-4 py-1.5 rounded-full transition-all whitespace-nowrap ${
+                selectedCategory === 'men-unstitched'
+                  ? 'bg-stone-900 text-white font-medium shadow-xs'
+                  : 'bg-white/80 hover:bg-white text-stone-600 border border-stone-200'
+              }`}
+            >
+              Men&apos;s Boski (4.5m)
+            </button>
+            <button
+              onClick={() => setSelectedCategory('women-winter')}
+              className={`px-4 py-1.5 rounded-full transition-all whitespace-nowrap ${
+                selectedCategory === 'women-winter'
+                  ? 'bg-stone-900 text-white font-medium shadow-xs'
+                  : 'bg-white/80 hover:bg-white text-stone-600 border border-stone-200'
+              }`}
+            >
+              Pure Khaddar
+            </button>
+          </div>
+
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="text-xs text-rose-600 hover:underline shrink-0 ml-4"
+            >
+              Clear search &ldquo;{searchQuery}&rdquo;
+            </button>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </div>
+
+      {/* Main Collection: New Arrivals Section */}
+      <NewArrivalsSection
+        products={filteredProducts}
+        onSelectCategory={setSelectedCategory}
+      />
+
+      {/* Newsletter Signup (Stay in the Riwayat Circle) */}
+      <Newsletter />
+
+      {/* Clean Minimalist Footer */}
+      <CleanFooter />
+
+      {/* Search Overlay Modal */}
+      {isSearchOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-start justify-center pt-20 px-4 animate-fadeIn">
+          <div 
+            className="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-stone-200"
+            onClick={(e) => e.stopPropagation()}
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <div className="flex items-center justify-between pb-4 border-b border-stone-100">
+              <span className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                Search Unstitched Fabrics
+              </span>
+              <button
+                onClick={() => setIsSearchOpen(false)}
+                className="p-1 text-stone-400 hover:text-stone-800 rounded-full"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="relative mt-4">
+              <Search className="w-5 h-5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                autoFocus
+                placeholder="Search lawn, chiffon, boski, khaddar, karandi..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') setIsSearchOpen(false);
+                }}
+                className="w-full pl-11 pr-4 py-3 text-sm bg-stone-50 border border-stone-200 rounded-2xl focus:outline-hidden focus:border-stone-900 text-stone-900"
+              />
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2 text-xs">
+              <span className="text-stone-400 self-center">Popular:</span>
+              <button 
+                onClick={() => { setSearchQuery('lawn'); setIsSearchOpen(false); }}
+                className="px-3 py-1 bg-stone-100 hover:bg-stone-200 rounded-full text-stone-700"
+              >
+                Lawn 3-Piece
+              </button>
+              <button 
+                onClick={() => { setSearchQuery('boski'); setIsSearchOpen(false); }}
+                className="px-3 py-1 bg-stone-100 hover:bg-stone-200 rounded-full text-stone-700"
+              >
+                Men&apos;s Boski
+              </button>
+              <button 
+                onClick={() => { setSearchQuery('chiffon'); setIsSearchOpen(false); }}
+                className="px-3 py-1 bg-stone-100 hover:bg-stone-200 rounded-full text-stone-700"
+              >
+                Festive Chiffon
+              </button>
+              <button 
+                onClick={() => { setSearchQuery('khaddar'); setIsSearchOpen(false); }}
+                className="px-3 py-1 bg-stone-100 hover:bg-stone-200 rounded-full text-stone-700"
+              >
+                Pure Khaddar
+              </button>
+            </div>
+          </div>
         </div>
-      </main>
+      )}
+
+      {/* Interactive Modals & Drawers */}
+      <ProductModal />
+      <CartDrawer />
+      <CheckoutModal />
+      <FabricGuideModal />
+      <WhatsAppFloat />
+
     </div>
   );
 }
